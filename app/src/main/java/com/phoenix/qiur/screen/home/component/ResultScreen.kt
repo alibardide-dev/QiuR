@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
@@ -89,6 +91,15 @@ internal fun ResultScreen(
         }
     }
 
+    val createDocument = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("image/jpeg")
+    ) { uri ->
+        uri?.let {
+            context.contentResolver.openOutputStream(uri).use { outputStream ->
+                bitmap?.compress(Bitmap.CompressFormat.JPEG, 100, outputStream!!)
+            }
+        }
+    }
     val wifiLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { }
@@ -121,8 +132,23 @@ internal fun ResultScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (results.isEmpty()) {
+                item {
+                    Text(
+                        text = """
+                                There was no code in your code,
+                                or maybe I didn't found it.
+                                Take a better picture
+                                """.trimIndent(),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
             items(results) { code ->
                 Column(
                     modifier = Modifier
@@ -176,6 +202,11 @@ internal fun ResultScreen(
                         .animateItem()
                         .clip(RoundedCornerShape(12.dp))
                 )
+            }
+            item {
+                OutlinedButton(onClick = { createDocument.launch("qiur-${System.currentTimeMillis()}.jpg") }) {
+                    Text("Save to gallery")
+                }
             }
         }
         IconButton(

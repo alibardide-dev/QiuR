@@ -36,9 +36,11 @@ import com.phoenix.qiur.R
 import com.phoenix.qiur.ui.theme.firstListShape
 import com.phoenix.qiur.ui.theme.lastListShape
 import com.phoenix.qiur.ui.theme.loneListShape
+import com.phoenix.qiur.ui.theme.middleListShape
 import kotlinx.coroutines.launch
 
 data class MenuActions(
+    val openGenerate: () -> Unit,
     val setKeepHistory: (Boolean) -> Unit,
     val openHistory: () -> Unit,
     val openAbout: () -> Unit,
@@ -53,7 +55,10 @@ fun MenuBottomSheet(
     isUpdateAvailable: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val sheetState = rememberBottomSheetState(SheetValue.Hidden)
+    val sheetState = rememberBottomSheetState(
+        SheetValue.Hidden,
+        setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     val coroutineScope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
 
@@ -71,6 +76,42 @@ fun MenuBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(firstListShape)
+                    .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
+                    .clickable {
+                        coroutineScope.launch {
+                            sheetState.hide()
+                            onDismiss(false)
+                        }
+                        actions.openGenerate()
+                    }
+                    .padding(vertical = 12.dp, horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Generate Code",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    Text(
+                        text = "Generate your own codes",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    painter = painterResource(R.drawable.ic_qr_code),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(middleListShape)
                     .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
                     .clickable { actions.openHistory() }
                     .padding(vertical = 12.dp, horizontal = 16.dp),
@@ -153,7 +194,10 @@ fun MenuBottomSheet(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            AnimatedVisibility(isUpdateAvailable) {
+            AnimatedVisibility(
+                isUpdateAvailable,
+                modifier = Modifier.padding(bottom = 8.dp)
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -178,7 +222,6 @@ fun MenuBottomSheet(
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                Spacer(Modifier.height(8.dp))
             }
             Row(
                 modifier = Modifier

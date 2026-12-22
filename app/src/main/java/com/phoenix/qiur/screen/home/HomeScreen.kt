@@ -73,6 +73,9 @@ import androidx.core.content.ContextCompat
 import com.phoenix.qiur.R
 import com.phoenix.qiur.data.model.History
 import com.phoenix.qiur.data.model.InputSource
+import com.phoenix.qiur.screen.home.component.CodeFormatBottomSheet
+import com.phoenix.qiur.screen.home.component.GenerateCodeInputDialog
+import com.phoenix.qiur.screen.home.component.GenerateTarget
 import com.phoenix.qiur.screen.home.component.HistoryActions
 import com.phoenix.qiur.screen.home.component.HistoryBottomSheet
 import com.phoenix.qiur.screen.home.component.MenuActions
@@ -110,6 +113,8 @@ fun HomeScreen(
     val coroutineScope = rememberCoroutineScope()
     var showMenu by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var showCodeFormats by remember { mutableStateOf(false) }
+    var codeTarget: GenerateTarget? by remember { mutableStateOf(null) }
     var hasCameraAccess by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
@@ -259,7 +264,8 @@ fun HomeScreen(
             actions = MenuActions(
                 setKeepHistory = { actions.setKeepHistory(it) },
                 openHistory = { showHistory = true },
-                openAbout = { actions.openAbout() }
+                openAbout = { actions.openAbout() },
+                openGenerate = { showCodeFormats = true }
             ),
             isHistoryEnabled = uiState.isHistoryEnabled,
             isUpdateAvailable = uiState.isUpdateAvailable,
@@ -277,6 +283,26 @@ fun HomeScreen(
                 delete = { actions.deleteHistoryEntry(it) },
                 deleteAll = { actions.cleanHistory() },
             ),
+        )
+    }
+
+    AnimatedVisibility (showCodeFormats) {
+        CodeFormatBottomSheet(
+            onPick = {
+                codeTarget = it
+                showCodeFormats = false
+                     },
+            onDismiss = { showCodeFormats = false }
+        )
+    }
+
+    if (codeTarget != null) {
+        GenerateCodeInputDialog(
+            target = codeTarget,
+            onDismiss = { codeTarget = null },
+            onGenerate = { format, content ->
+                actions.generateQRCode(content.raw, format)
+            }
         )
     }
 }
