@@ -11,22 +11,25 @@ To download, you can checkout [latest release](https://github.com/alibardide-dev
 
 <div style="width:100%; display:flex; justify-content:space-between;">
 
-[<img src="docs/screenshot_1.png" width="200px" alt="Picture">](docs/screenshot_1.jpg)
-[<img src="docs/screenshot_2.png" width="200px" alt="Camera">](docs/screenshot_2.jpg)
-[<img src="docs/screenshot_3.png" width="200px" alt="QR Code">](docs/screenshot_3.jpg)
-[<img src="docs/screenshot_4.png" width="200px" alt="Barcode">](docs/screenshot_4.jpg)
-[<img src="docs/screenshot_5.png" width="200px" alt="About">](docs/screenshot_5.jpg)
+[<img src="docs/screenshot_1.png" width="200px" alt="Picture">](docs/screenshot_1.png)
+[<img src="docs/screenshot_2.png" width="200px" alt="Camera">](docs/screenshot_2.png)
+[<img src="docs/screenshot_3.png" width="200px" alt="Generate Code">](docs/screenshot_5.png)
+[<img src="docs/screenshot_4.png" width="200px" alt="About">](docs/screenshot_5.png)
+[<img src="docs/screenshot_5.png" width="200px" alt="Menu">](docs/screenshot_5.png)
+[<img src="docs/screenshot_6.png" width="200px" alt="QR Code">](docs/screenshot_3.png)
+[<img src="docs/screenshot_7.png" width="200px" alt="Barcode">](docs/screenshot_4.png)
+
 
 </div>
 
 # Features
 
-- [X] Scan from pictures
-- [X] Scan with camera
-- [X] Smooth UI
-- [X] In-app updater
-- [X] History
-- [ ] Create QR codes
+- Scan from pictures
+- Scan with camera
+- Create QR codes and Barcodes
+- Modern Material3 UI
+- In-app updater
+- Optional History
 
 # Tech Stack
 
