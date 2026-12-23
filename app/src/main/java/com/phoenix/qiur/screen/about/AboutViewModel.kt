@@ -2,9 +2,7 @@ package com.phoenix.qiur.screen.about
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.phoenix.qiur.data.DataStoreManager
 import com.phoenix.qiur.utils.UpdateStateHolder
-import com.phoenix.qiur.utils.UpdateStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +22,7 @@ class AboutViewModel(
             updateStateHolder.updateState.collect { state ->
                 _uiState.update { it.copy(
                     updateStatus = state.updateStatus,
+                    isUpdateAvailable = state.isUpdateAvailable,
                     nextUpdateVersion = state.nextUpdateVersion
                 ) }
             }
@@ -34,16 +33,7 @@ class AboutViewModel(
         when (action) {
             AboutUiAction.CheckForUpdates -> {
                 viewModelScope.launch {
-                    _uiState.update { it.copy(updateStatus = UpdateStatus.CHECKING) }
                     updateStateHolder.checkForUpdates()
-                    updateStateHolder.updateState.collect { state ->
-                        _uiState.update {
-                            it.copy(
-                                updateStatus = state.updateStatus,
-                                nextUpdateVersion = state.nextUpdateVersion
-                            )
-                        }
-                    }
                 }
             }
         }

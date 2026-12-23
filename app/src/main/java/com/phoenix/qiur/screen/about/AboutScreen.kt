@@ -133,7 +133,7 @@ fun AboutScreen(
                     .background(MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp))
                     .clickable {
                         if (uiState.updateStatus != UpdateStatus.CHECKING) {
-                            if (uiState.updateStatus == UpdateStatus.AVAILABLE) {
+                            if (uiState.isUpdateAvailable) {
                                 uriHandler.openUri("https://github.com/alibardide-dev/QiuR/releases/latest")
                             } else {
                                 actions.update()
@@ -146,7 +146,7 @@ fun AboutScreen(
             ) {
                 BadgedBox(
                     badge = {
-                        if (uiState.updateStatus == UpdateStatus.AVAILABLE)
+                        if (uiState.isUpdateAvailable)
                             Badge()
                     }
                 ) {
@@ -166,14 +166,14 @@ fun AboutScreen(
                 Column(Modifier.weight(1f)) {
                     Text(
                         text =
-                            if (uiState.updateStatus == UpdateStatus.AVAILABLE)
+                            if (uiState.isUpdateAvailable)
                                 "New Version Available: ${uiState.nextUpdateVersion}"
                             else if (BuildConfig.VERSION_NAME >= uiState.nextUpdateVersion)
                                 "You're up to date"
                             else if (uiState.updateStatus == UpdateStatus.FAILED)
                                 "Failed to check updates"
                             else
-                                "Check for Updates",
+                                "Checking for Updates",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )

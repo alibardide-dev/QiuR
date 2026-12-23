@@ -14,7 +14,9 @@ import org.json.JSONObject
 
 data class UpdateState(
     val updateStatus: UpdateStatus = UpdateStatus.IDLE,
-    val nextUpdateVersion: String = ""
+    val isUpdateAvailable: Boolean = false,
+    val nextUpdateVersion: String = "",
+    val lastCheckMillis: Long = 0,
 )
 
 sealed interface UpdateResult {
@@ -23,7 +25,7 @@ sealed interface UpdateResult {
 }
 
 enum class UpdateStatus {
-    IDLE, CHECKING, AVAILABLE, LATEST, FAILED
+    IDLE, CHECKING, FAILED
 }
 
 class UpdateStateHolder(val dataStoreManager: DataStoreManager) {
@@ -31,15 +33,31 @@ class UpdateStateHolder(val dataStoreManager: DataStoreManager) {
     private val _updateState = MutableStateFlow(UpdateState())
     val updateState = _updateState.asStateFlow()
 
+    private companion object {
+        const val UPDATE_CHECK_INTERVAL_MILLIS = 7L * 24 * 60 * 60 * 1000 // 7 days
+    }
+
     suspend fun collectLastData() {
         val isUpdateAvailable = dataStoreManager.isUpdateAvailable.first()
         val nextUpdateVersion = dataStoreManager.nextUpdateVersion.first()
+        val lastCheckMillis = dataStoreManager.lastUpdateCheckMillis.first()
         _updateState.update {
             it.copy(
-                updateStatus = if (isUpdateAvailable) UpdateStatus.AVAILABLE else UpdateStatus.IDLE,
-                nextUpdateVersion = nextUpdateVersion
+                updateStatus = UpdateStatus.IDLE,
+                isUpdateAvailable = isUpdateAvailable,
+                nextUpdateVersion = nextUpdateVersion,
+                lastCheckMillis = lastCheckMillis,
             )
         }
+    }
+
+    suspend fun checkForUpdatePeriodically() {
+        val lastCheckMillis = dataStoreManager.lastUpdateCheckMillis.first()
+        val hasPeriodPassed =
+            (System.currentTimeMillis() - lastCheckMillis) >= UPDATE_CHECK_INTERVAL_MILLIS
+
+        if (hasPeriodPassed)
+            checkForUpdates()
     }
 
     suspend fun checkForUpdates() {
@@ -52,31 +70,30 @@ class UpdateStateHolder(val dataStoreManager: DataStoreManager) {
             }
             is UpdateResult.Success -> {
                 setUpdateState(
-                    updateStatus = if (result.isUpdateAvailable) UpdateStatus.AVAILABLE else UpdateStatus.LATEST,
-                    nextUpdateVersion = result.nextUpdateVersion
+                    isUpdateAvailable = result.isUpdateAvailable,
+                    nextUpdateVersion = result.nextUpdateVersion,
+                    updateTimestamp = System.currentTimeMillis(),
                 )
             }
         }
     }
 
     suspend fun setUpdateState(
-        updateStatus: UpdateStatus,
-        nextUpdateVersion: String?
+        isUpdateAvailable: Boolean,
+        nextUpdateVersion: String?,
+        updateTimestamp: Long,
     ) {
         _updateState.update {
             it.copy(
-                updateStatus = updateStatus,
+                isUpdateAvailable = isUpdateAvailable,
                 nextUpdateVersion = nextUpdateVersion ?: ""
             )
         }
         dataStoreManager.setUpdateState(
-            available = updateStatus == UpdateStatus.AVAILABLE,
-            version = nextUpdateVersion
+            available = isUpdateAvailable,
+            version = nextUpdateVersion,
+            timestampMillis = updateTimestamp
         )
-    }
-
-    fun cleanUpdateState() {
-        _updateState.update { UpdateState() }
     }
 
 }

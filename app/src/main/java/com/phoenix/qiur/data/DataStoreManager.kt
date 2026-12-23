@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.phoenix.qiur.data.model.InputSource
@@ -21,6 +22,8 @@ class DataStoreManager(private val context: Context) {
     companion object {
         val UPDATE_AVAILABLE = booleanPreferencesKey(DataStoreConstants.SETTING_UPDATE_AVAILABLE)
         val UPDATE_VERSION = stringPreferencesKey(DataStoreConstants.SETTING_UPDATE_VERSION)
+        val LAST_UPDATE_CHECK = longPreferencesKey(DataStoreConstants.SETTING_LAST_UPDATE_CHECK)
+
         val SHOW_CAMERA_POPUP = booleanPreferencesKey(DataStoreConstants.SETTING_SHOW_CAMERA_POPUP)
         val LAST_INPUT_SOURCE = intPreferencesKey(DataStoreConstants.SETTING_LAST_INPUT_SOURCE)
         val IS_HISTORY_ENABLED = booleanPreferencesKey(DataStoreConstants.SETTING_IS_HISTORY_ENABLED)
@@ -49,6 +52,9 @@ class DataStoreManager(private val context: Context) {
     val nextUpdateVersion: Flow<String> = context.dataStore.data
         .map { prefs -> prefs[UPDATE_VERSION] ?: "" }
 
+    val lastUpdateCheckMillis: Flow<Long> = context.dataStore.data
+        .map { prefs -> prefs[LAST_UPDATE_CHECK] ?: 0 }
+
     suspend fun dismissCameraPopup() =
         context.dataStore.edit { preferences ->
             preferences[SHOW_CAMERA_POPUP] = false
@@ -64,10 +70,11 @@ class DataStoreManager(private val context: Context) {
         }
     }
 
-    suspend fun setUpdateState(available: Boolean, version: String?) {
+    suspend fun setUpdateState(available: Boolean, version: String?, timestampMillis: Long) {
         context.dataStore.edit { prefs ->
             prefs[UPDATE_AVAILABLE] = available
             version?.let { prefs[UPDATE_VERSION] = version }
+            prefs[LAST_UPDATE_CHECK] = timestampMillis
         }
     }
 

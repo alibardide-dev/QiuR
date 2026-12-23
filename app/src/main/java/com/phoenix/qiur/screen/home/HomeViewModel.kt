@@ -18,7 +18,6 @@ import com.phoenix.qiur.data.dao.HistoryDao
 import com.phoenix.qiur.data.model.History
 import com.phoenix.qiur.utils.CodeResult
 import com.phoenix.qiur.utils.UpdateStateHolder
-import com.phoenix.qiur.utils.UpdateStatus
 import com.phoenix.qiur.utils.applyExif
 import com.phoenix.qiur.utils.barcodeEncoder
 import com.phoenix.qiur.utils.downscale
@@ -74,12 +73,12 @@ class HomeViewModel(
             }
         }
         viewModelScope.launch(Dispatchers.IO) {
-            updateStateHolder.checkForUpdates()
+            updateStateHolder.checkForUpdatePeriodically()
         }
         viewModelScope.launch {
             _history.update { historyDao.getAllEntries() }
             updateStateHolder.updateState.collect { state ->
-                _uiState.update { it.copy(isUpdateAvailable = state.updateStatus == UpdateStatus.AVAILABLE) }
+                _uiState.update { it.copy(isUpdateAvailable = state.isUpdateAvailable) }
             }
         }
     }
@@ -252,13 +251,15 @@ class HomeViewModel(
     private suspend fun addHistory(codeContents: List<CodeResult>) {
         if (uiState.value.isHistoryEnabled) {
             codeContents.forEach { code ->
+                if (code.content == null) return@forEach
+                val now = System.currentTimeMillis()
                 historyDao.insertEntry(
                     History(
-                        raw = code.content!!.raw,
+                        raw = code.content.raw,
                         format = code.format.toString(),
                         type = code.content.type.toString(),
-                        createdAt = Date(System.currentTimeMillis()),
-                        updatedAt = Date(System.currentTimeMillis())
+                        createdAt = Date(now),
+                        updatedAt = Date(now)
                     )
                 )
             }
